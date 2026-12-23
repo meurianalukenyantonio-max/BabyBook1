@@ -1,0 +1,85 @@
+.login-page {
+  min-height: 100vh;
+  background-color: #f9efe9;
+  background-image: url("/static/img/login-bg.jpg");
+  background-size: contain;
+  background-position: left center;
+  background-repeat: no-repeat;
+  position: relative;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 24px;
+  box-shadow: 0 18px 45px rgba(80, 52, 58, 0.14);
+}
+
+.login-input-group .input-group-text {
+  background-color: #ffffff;
+  border-color: #dcd4d0;
+  color: #6f666b;
+  border-radius: 12px 0 0 12px;
+}
+
+.login-input-group .form-control {
+  border-color: #dcd4d0;
+  padding: 0.75rem 0.9rem;
+}
+
+.login-input-group .form-control:focus {
+  box-shadow: none;
+  border-color: #d9919b;
+}
+
+.btn-entrar {
+  background-color: #dc97a1;
+  border: none;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+}
+
+.btn-entrar:hover,
+.btn-entrar:focus {
+  background-color: #ce828d;
+  color: #ffffff;
+}
+
+.btn-criar-conta {
+  background-color: #ffffff;
+  border: 1px solid #d5cdd0;
+  color: #3d383b;
+  font-weight: 500;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+}
+
+.btn-criar-conta:hover {
+  background-color: #faf5f3;
+}
+
+.divider-ou {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: #8c8287;
+  font-size: 0.9rem;
+}
+
+.divider-ou::before,
+.divider-ou::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid #e6dedd;
+}
+
+.divider-ou:not(:empty)::before {
+  margin-right: 0.85rem;
+}
+
+.divider-ou:not(:empty)::after {
+  margin-left: 0.85rem;
+}

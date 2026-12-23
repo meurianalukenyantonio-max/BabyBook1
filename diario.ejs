@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titulo %></title>
+  <link href="/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body class="diario-page">
+  <nav class="navbar diario-navbar border-bottom py-3">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0" href="/diario">
+        <span>BabyBook</span>
+      </a>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
+        <div class="d-flex align-items-center gap-2">
+          <img
+            id="avatar-bebe-ativo"
+            src=""
+            alt="Foto do bebé ativo"
+            class="rounded-circle border d-none"
+            style="width: 34px; height: 34px; object-fit: cover;"
+          >
+          <label for="seletor-bebe" class="small text-muted mb-0 d-none d-md-inline">Bebé:</label>
+          <select id="seletor-bebe" class="form-select form-select-sm login-control" style="min-width: 170px;"></select>
+        </div>
+
+        <button type="button" id="btn-toggle-bebe" class="btn btn-sm btn-entrar rounded-3">
+          + Novo bebé
+        </button>
+
+        <a href="/perfil" class="btn btn-sm btn-outline-primary rounded-3">Meu perfil</a>
+        <a href="/" class="btn btn-sm btn-outline-secondary rounded-3">Sair</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 py-md-5">
+    <!-- Painel colapsável: Criar perfil de bebé -->
+    <section id="painel-novo-bebe" class="diario-card p-4 mb-4 d-none">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h1 class="h5 fw-bold mb-0">Novo perfil de bebé</h1>
+          <p class="small text-muted mb-0">Cria um perfil para organizar os marcos na cronologia.</p>
+        </div>
+        <button type="button" id="btn-fechar-bebe" class="btn btn-sm btn-outline-secondary rounded-3">
+          Fechar
+        </button>
+      </div>
+
+      <form id="form-novo-bebe" class="row g-3">
+        <div class="col-12 col-md-4">
+          <label for="nome_bebe" class="form-label small fw-medium">Nome</label>
+          <input
+            type="text"
+            class="form-control login-control"
+            id="nome_bebe"
+            name="nome"
+            placeholder="Ex.: Sofia"
+            required
+          >
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="genero_bebe" class="form-label small fw-medium">Género</label>
+          <select class="form-select login-control" id="genero_bebe" name="genero" required>
+            <option value="" selected disabled>Seleciona...</option>
+            <option value="Feminino">Feminino</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Outro">Outro</option>
+            <option value="Prefiro não dizer">Prefiro não dizer</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="nascimento_bebe" class="form-label small fw-medium">Data de nascimento</label>
+          <input
+            type="date"
+            class="form-control login-control"
+            id="nascimento_bebe"
+            name="data_nascimento"
+            required
+          >
+        </div>
+
+        <div class="col-12 col-md-8">
+          <label for="foto_bebe" class="form-label small fw-medium">Foto do bebé (opcional)</label>
+          <input
+            type="file"
+            class="form-control login-control"
+            id="foto_bebe"
+            name="foto"
+            accept="image/*"
+          >
+          <div id="mensagem-bebe" class="mt-2 small"></div>
+        </div>
+
+        <div class="col-12 col-md-4 d-flex align-items-end gap-2">
+          <img
+            id="preview-foto-bebe"
+            src=""
+            alt="Pré-visualização da foto do bebé"
+            class="rounded-3 border d-none"
+            style="width: 46px; height: 46px; object-fit: cover;"
+          >
+          <button type="submit" class="btn btn-entrar flex-grow-1">Guardar perfil</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="row g-4">
+      <!-- Coluna esquerda: Formulário de novo marco -->
+      <div class="col-12 col-lg-4">
+        <section class="diario-card p-4">
+          <h2 class="h5 fw-bold mb-1">Novo marco</h2>
+          <p class="small text-muted mb-3" id="subtitulo-marco">
+            Regista um momento para o bebé selecionado.
+          </p>
+
+          <form id="form-novo-marco">
+            <div class="mb-3">
+              <label for="titulo_marco" class="form-label small fw-medium">Título</label>
+              <input
+                type="text"
+                class="form-control login-control"
+                id="titulo_marco"
+                name="titulo"
+                placeholder="Ex.: Primeiro sorriso"
+                required
+              >
+            </div>
+
+            <div class="mb-3">
+              <label for="data_marco" class="form-label small fw-medium">Data</label>
+              <input
+                type="date"
+                class="form-control login-control"
+                id="data_marco"
+                name="data_marco"
+                required
+              >
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="peso_marco" class="form-label small fw-medium">Peso (kg, opcional)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.5"
+                  max="35"
+                  class="form-control login-control"
+                  id="peso_marco"
+                  name="peso_kg"
+                  placeholder="Ex.: 3.45"
+                >
+              </div>
+
+              <div class="col-6">
+                <label for="altura_marco" class="form-label small fw-medium">Altura (cm, opcional)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="20"
+                  max="150"
+                  class="form-control login-control"
+                  id="altura_marco"
+                  name="altura_cm"
+                  placeholder="Ex.: 50.5"
+                >
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="descricao_marco" class="form-label small fw-medium">Descrição</label>
+              <textarea
+                class="form-control login-control"
+                id="descricao_marco"
+                name="descricao"
+                rows="3"
+                placeholder="Escreve os detalhes deste momento..."
+              ></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="imagem_marco" class="form-label small fw-medium">Imagem do ficheiro (opcional)</label>
+              <input
+                type="file"
+                class="form-control login-control"
+                id="imagem_marco"
+                name="imagem"
+                accept="image/*"
+              >
+              <img
+                id="preview-imagem-marco"
+                src=""
+                alt="Pré-visualização da imagem selecionada"
+                class="img-fluid rounded-4 mt-2 d-none"
+              >
+            </div>
+
+            <button type="submit" class="btn btn-entrar w-100">Guardar marco</button>
+            <div id="mensagem-marco" class="mt-2 small text-center"></div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Coluna direita: Resumo do bebé + Cronologia dos marcos -->
+      <div class="col-12 col-lg-8">
+        <section class="diario-card p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+            <div class="d-flex align-items-center gap-3">
+              <img
+                id="resumo-foto-bebe"
+                src=""
+                alt="Foto do perfil do bebé"
+                class="rounded-4 border d-none"
+                style="width: 56px; height: 56px; object-fit: cover;"
+              >
+              <div>
+                <h2 class="h5 fw-bold mb-0" id="titulo-cronologia">Cronologia</h2>
+                <p class="small text-muted mb-0" id="detalhes-bebe-ativo">A carregar perfil...</p>
+              </div>
+            </div>
+            <span class="badge rounded-pill text-bg-light border" id="contador-marcos">0 marcos</span>
+          </div>
+
+          <div id="lista-marcos" class="d-flex flex-column gap-3"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_BEBES_KEY = "babybook_bebes_sessao";
+    const STORAGE_BEBE_ATIVO_KEY = "babybook_bebe_ativo";
+
+    const seletorBebe = document.getElementById("seletor-bebe");
+    const avatarBebeAtivo = document.getElementById("avatar-bebe-ativo");
+    const resumoFotoBebe = document.getElementById("resumo-foto-bebe");
+    const tituloCronologia = document.getElementById("titulo-cronologia");
+    const detalhesBebeAtivo = document.getElementById("detalhes-bebe-ativo");
+    const subtituloMarco = document.getElementById("subtitulo-marco");
+
+    const painelNovoBebe = document.getElementById("painel-novo-bebe");
+    const btnToggleBebe = document.getElementById("btn-toggle-bebe");
+    const btnFecharBebe = document.getElementById("btn-fechar-bebe");
+    const formNovoBebe = document.getElementById("form-novo-bebe");
+    const inputFotoBebe = document.getElementById("foto_bebe");
+    const previewFotoBebe = document.getElementById("preview-foto-bebe");
+    const mensagemBebe = document.getElementById("mensagem-bebe");
+
+    const formMarco = document.getElementById("form-novo-marco");
+    const listaMarcos = document.getElementById("lista-marcos");
+    const contadorMarcos = document.getElementById("contador-marcos");
+    const mensagemMarco = document.getElementById("mensagem-marco");
+    const inputImagem = document.getElementById("imagem_marco");
+    const previewImagem = document.getElementById("preview-imagem-marco");
+
+    let bebes = [];
+    let idBebeAtivo = 1;
+    let imagemAtualUrl = "";
+    let fotoBebeAtualUrl = "";
+
+    function formatarData(valorData) {
+      if (!valorData) return "";
+      return String(valorData).slice(0, 10);
+    }
+
+    function obterIdInteiroValido(valor) {
+      const numero = Number(valor);
+      return Number.isInteger(numero) && numero > 0 && numero <= 2147483647 ? numero : null;
+    }
+
+    function obterNumeroOpcional(valor, min, max) {
+      if (valor === "" || valor === null || valor === undefined) return null;
+      const numero = Number(String(valor).replace(",", "."));
+      if (!Number.isFinite(numero) || numero < min || numero > max) return NaN;
+      return numero;
+    }
+
+    function formatarMedidas(pesoKg, alturaCm) {
+      const partes = [];
+      if (typeof pesoKg === "number" && Number.isFinite(pesoKg)) {
+        partes.push(`Peso: ${pesoKg} kg`);
+      }
+      if (typeof alturaCm === "number" && Number.isFinite(alturaCm)) {
+        partes.push(`Altura: ${alturaCm} cm`);
+      }
+      return partes.join(" • ");
+    }
+
+    function obterIdBebe(bebe) {
+      return bebe.idBebe ?? bebe.id_bebe ?? bebe.id ?? null;
+    }
+
+    function obterFotoBebe(bebe) {
+      return bebe.fotoUrl || bebe.foto_url || bebe.url_ficheiro || bebe.foto || "";
+    }
+
+    function normalizarBebe(bebe, fallbackId = 1) {
+      const id = obterIdInteiroValido(obterIdBebe(bebe)) ?? fallbackId;
+      return {
+        id_bebe: id,
+        nome: bebe.nome || "Bebé",
+        genero: bebe.genero || "",
+        data_nascimento: formatarData(bebe.dataNascimento || bebe.data_nascimento || ""),
+        foto_url: obterFotoBebe(bebe)
+      };
+    }
+
+    function lerBebesLocais() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_BEBES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed)
+          ? parsed.map((b, i) => normalizarBebe(b, i + 1))
+          : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarBebesLocais(lista) {
+      try {
+        sessionStorage.setItem(STORAGE_BEBES_KEY, JSON.stringify(lista));
+      } catch {
+        // Ignora quota excedida
+      }
+    }
+
+    function lerFicheiroComoDataUrl(ficheiro) {
+      return new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+        leitor.onload = () => resolve(String(leitor.result || ""));
+        leitor.onerror = () => reject(new Error("Não foi possível ler a foto."));
+        leitor.readAsDataURL(ficheiro);
+      });
+    }
+
+    function atualizarCabecalhoBebe() {
+      const atual = bebes.find((b) => Number(b.id_bebe) === Number(idBebeAtivo)) || bebes[0];
+      if (!atual) {
+        tituloCronologia.textContent = "Cronologia";
+        detalhesBebeAtivo.textContent = "Sem perfil selecionado.";
+        subtituloMarco.textContent = "Cria um perfil de bebé para registar marcos.";
+        avatarBebeAtivo.classList.add("d-none");
+        resumoFotoBebe.classList.add("d-none");
+        return;
+      }
+
+      idBebeAtivo = Number(atual.id_bebe);
+      sessionStorage.setItem(STORAGE_BEBE_ATIVO_KEY, String(idBebeAtivo));
+
+      tituloCronologia.textContent = `Cronologia — ${atual.nome}`;
+      const partes = [];
+      if (atual.genero) partes.push(atual.genero);
+      if (atual.data_nascimento) partes.push(`Nasc.: ${atual.data_nascimento}`);
+      detalhesBebeAtivo.textContent = partes.length ? partes.join(" • ") : "Perfil ativo";
+      subtituloMarco.textContent = `Regista um momento especial para ${atual.nome}.`;
+
+      if (atual.foto_url) {
+        avatarBebeAtivo.src = atual.foto_url;
+        avatarBebeAtivo.alt = `Foto de ${atual.nome}`;
+        avatarBebeAtivo.classList.remove("d-none");
+
+        resumoFotoBebe.src = atual.foto_url;
+        resumoFotoBebe.alt = `Foto de ${atual.nome}`;
+        resumoFotoBebe.classList.remove("d-none");
+      } else {
+        avatarBebeAtivo.classList.add("d-none");
+        resumoFotoBebe.classList.add("d-none");
+      }
+    }
+
+    function renderizarSeletorBebes() {
+      seletorBebe.innerHTML = "";
+      bebes.forEach((bebe) => {
+        const opcao = document.createElement("option");
+        opcao.value = String(bebe.id_bebe);
+        opcao.textContent = bebe.nome;
+        if (Number(bebe.id_bebe) === Number(idBebeAtivo)) {
+          opcao.selected = true;
+        }
+        seletorBebe.append(opcao);
+      });
+      atualizarCabecalhoBebe();
+    }
+
+    async function carregarBebes() {
+      const locais = lerBebesLocais();
+      let apiBebes = [];
+
+      try {
+        const resp = await fetch("/api/bebes");
+        if (resp.ok) {
+          const dados = await resp.json();
+          const lista = Array.isArray(dados) ? dados : (dados.bebes || dados.data || []);
+          apiBebes = lista.map((b, i) => normalizarBebe(b, i + 1));
+        }
+      } catch {
+        // Fallback para sessão local
+      }
+
+      const mapa = new Map();
+      apiBebes.forEach((b) => mapa.set(Number(b.id_bebe), b));
+      locais.forEach((b) => {
+        const existente = mapa.get(Number(b.id_bebe));
+        mapa.set(Number(b.id_bebe), { ...existente, ...b, foto_url: b.foto_url || existente?.foto_url || "" });
+      });
+
+      bebes = Array.from(mapa.values());
+      if (bebes.length === 0) {
+        bebes = [{ id_bebe: 1, nome: "Bebé #1", genero: "", data_nascimento: "", foto_url: "" }];
+      }
+
+      const guardado = obterIdInteiroValido(sessionStorage.getItem(STORAGE_BEBE_ATIVO_KEY));
+      if (guardado && bebes.some((b) => Number(b.id_bebe) === guardado)) {
+        idBebeAtivo = guardado;
+      } else {
+        idBebeAtivo = Number(bebes[0].id_bebe);
+      }
+
+      renderizarSeletorBebes();
+    }
+
+    function alternarPainelBebe(mostrar) {
+      painelNovoBebe.classList.toggle("d-none", !mostrar);
+      if (mostrar) {
+        document.getElementById("nome_bebe").focus();
+      }
+    }
+
+    btnToggleBebe.addEventListener("click", () => {
+      alternarPainelBebe(painelNovoBebe.classList.contains("d-none"));
+    });
+
+    btnFecharBebe.addEventListener("click", () => alternarPainelBebe(false));
+
+    inputFotoBebe.addEventListener("change", () => {
+      const ficheiro = inputFotoBebe.files && inputFotoBebe.files[0];
+      if (fotoBebeAtualUrl) {
+        URL.revokeObjectURL(fotoBebeAtualUrl);
+        fotoBebeAtualUrl = "";
+      }
+      if (!ficheiro) {
+        previewFotoBebe.src = "";
+        previewFotoBebe.classList.add("d-none");
+        return;
+      }
+      fotoBebeAtualUrl = URL.createObjectURL(ficheiro);
+      previewFotoBebe.src = fotoBebeAtualUrl;
+      previewFotoBebe.classList.remove("d-none");
+    });
+
+    formNovoBebe.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("nome_bebe").value.trim();
+      const genero = document.getElementById("genero_bebe").value;
+      const dataNascimento = document.getElementById("nascimento_bebe").value;
+      const ficheiroFoto = inputFotoBebe.files && inputFotoBebe.files[0];
+
+      if (!nome || !genero || !dataNascimento) return;
+
+      mensagemBebe.className = "mt-2 small text-secondary";
+      mensagemBebe.textContent = "A guardar perfil...";
+
+      let fotoDataUrl = "";
+      if (ficheiroFoto) {
+        try {
+          fotoDataUrl = await lerFicheiroComoDataUrl(ficheiroFoto);
+        } catch {
+          fotoDataUrl = fotoBebeAtualUrl;
+        }
+      }
+
+      const maxId = bebes.reduce((maior, b) => Math.max(maior, Number(b.id_bebe) || 0), 0);
+      let novoPerfil = {
+        id_bebe: maxId + 1,
+        nome,
+        genero,
+        data_nascimento: dataNascimento,
+        foto_url: fotoDataUrl
+      };
+
+      try {
+        const resp = await fetch("/api/bebes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome,
+            genero,
+            dataNascimento,
+            data_nascimento: dataNascimento
+          })
+        });
+        if (resp.ok) {
+          const dados = await resp.json().catch(() => ({}));
+          const criado = dados.bebe || dados.data || dados;
+          const idBD = obterIdInteiroValido(obterIdBebe(criado));
+          if (idBD !== null) {
+            novoPerfil = {
+              ...normalizarBebe(criado, idBD),
+              foto_url: fotoDataUrl || obterFotoBebe(criado)
+            };
+          }
+        }
+      } catch {
+        // Mantém perfil na sessão se a rota ainda não estiver disponível
+      }
+
+      bebes.push(novoPerfil);
+      idBebeAtivo = Number(novoPerfil.id_bebe);
+      guardarBebesLocais(bebes);
+      renderizarSeletorBebes();
+
+      formNovoBebe.reset();
+      fotoBebeAtualUrl = "";
+      previewFotoBebe.src = "";
+      previewFotoBebe.classList.add("d-none");
+      mensagemBebe.className = "mt-2 small text-success";
+      mensagemBebe.textContent = `Perfil de ${nome} criado e selecionado!`;
+
+      setTimeout(() => {
+        alternarPainelBebe(false);
+        mensagemBebe.textContent = "";
+      }, 900);
+
+      await carregarMarcos();
+    });
+
+    seletorBebe.addEventListener("change", async () => {
+      idBebeAtivo = obterIdInteiroValido(seletorBebe.value) ?? 1;
+      atualizarCabecalhoBebe();
+      mensagemMarco.textContent = "";
+      await carregarMarcos();
+    });
+
+    inputImagem.addEventListener("change", () => {
+      const ficheiro = inputImagem.files && inputImagem.files[0];
+      if (imagemAtualUrl) {
+        URL.revokeObjectURL(imagemAtualUrl);
+        imagemAtualUrl = "";
+      }
+      if (!ficheiro) {
+        previewImagem.src = "";
+        previewImagem.classList.add("d-none");
+        return;
+      }
+      imagemAtualUrl = URL.createObjectURL(ficheiro);
+      previewImagem.src = imagemAtualUrl;
+      previewImagem.classList.remove("d-none");
+    });
+
+    function atualizarContador() {
+      const total = listaMarcos.querySelectorAll("article.marco-item").length;
+      contadorMarcos.textContent = total === 1 ? "1 marco" : `${total} marcos`;
+    }
+
+    function obterIdMarco(marco) {
+      return obterIdInteiroValido(marco.idMarco ?? marco.id_marco ?? marco.id ?? null);
+    }
+
+    function criarCartaoMarco(marco, imagemUrl = "") {
+      const idMarco = obterIdMarco(marco);
+      const idUnico = idMarco !== null ? String(idMarco) : String(Date.now() + Math.floor(Math.random() * 1000));
+      const idCollapse = `detalhes-marco-${idUnico}`;
+
+      const titulo = marco.titulo || "";
+      const dataValor = marco.dataMarco || marco.data_marco || "";
+      const descricao = marco.descricao || "";
+      const pesoRaw = marco.pesoKg ?? marco.peso_kg ?? null;
+      const alturaRaw = marco.alturaCm ?? marco.altura_cm ?? null;
+      let pesoAtual = pesoRaw === null || pesoRaw === "" ? null : Number(pesoRaw);
+      let alturaAtual = alturaRaw === null || alturaRaw === "" ? null : Number(alturaRaw);
+      if (!Number.isFinite(pesoAtual)) pesoAtual = null;
+      if (!Number.isFinite(alturaAtual)) alturaAtual = null;
+      const urlFinal = imagemUrl || marco.imagemUrl || marco.url_ficheiro || "";
+
+      const artigo = document.createElement("article");
+      artigo.className = "marco-item p-3 rounded-4 border";
+      if (idMarco !== null) {
+        artigo.dataset.idMarco = String(idMarco);
+      }
+
+      const cabecalho = document.createElement("div");
+      cabecalho.className = "d-flex justify-content-between align-items-start gap-2";
+
+      const h3 = document.createElement("h3");
+      h3.className = "h6 fw-bold mb-0";
+      h3.textContent = titulo;
+
+      const spanData = document.createElement("span");
+      spanData.className = "small text-muted";
+      spanData.textContent = formatarData(dataValor);
+
+      cabecalho.append(h3, spanData);
+      artigo.append(cabecalho);
+
+      const detalhesMarco = document.createElement("div");
+      detalhesMarco.className = "collapse mt-3 pt-3 border-top";
+      detalhesMarco.id = idCollapse;
+
+      const pMedidas = document.createElement("p");
+      pMedidas.className = "small fw-medium text-dark mb-2";
+      const textoMedidas = formatarMedidas(pesoAtual, alturaAtual);
+      pMedidas.textContent = textoMedidas;
+      pMedidas.classList.toggle("d-none", !textoMedidas);
+      detalhesMarco.append(pMedidas);
+
+      const pDescricao = document.createElement("p");
+      pDescricao.className = "small text-secondary mb-0";
+      pDescricao.textContent = descricao || "Sem descrição adicional.";
+      detalhesMarco.append(pDescricao);
+
+      let imgMarco = null;
+      if (urlFinal) {
+        imgMarco = document.createElement("img");
+        imgMarco.src = urlFinal;
+        imgMarco.alt = `Imagem do marco ${titulo}`;
+        imgMarco.className = "img-fluid rounded-4 mt-3 d-block";
+        detalhesMarco.append(imgMarco);
+      }
+
+      const acoes = document.createElement("div");
+      acoes.className = "d-flex flex-wrap gap-2 mt-3";
+
+      const botaoExpandir = document.createElement("button");
+      botaoExpandir.type = "button";
+      botaoExpandir.className = "btn btn-sm btn-outline-secondary rounded-3";
+      botaoExpandir.setAttribute("data-bs-toggle", "collapse");
+      botaoExpandir.setAttribute("data-bs-target", `#${idCollapse}`);
+      botaoExpandir.setAttribute("aria-expanded", "false");
+      botaoExpandir.setAttribute("aria-controls", idCollapse);
+      botaoExpandir.textContent = urlFinal ? "Ver descrição e imagem" : "Ver descrição";
+
+      detalhesMarco.addEventListener("shown.bs.collapse", () => {
+        botaoExpandir.textContent = "Ocultar detalhes";
+      });
+      detalhesMarco.addEventListener("hidden.bs.collapse", () => {
+        botaoExpandir.textContent = urlFinal ? "Ver descrição e imagem" : "Ver descrição";
+      });
+
+      const botaoEditar = document.createElement("button");
+      botaoEditar.type = "button";
+      botaoEditar.className = "btn btn-sm btn-outline-primary rounded-3";
+      botaoEditar.textContent = "Editar";
+
+      const botaoRemover = document.createElement("button");
+      botaoRemover.type = "button";
+      botaoRemover.className = "btn btn-sm btn-outline-danger rounded-3";
+      botaoRemover.textContent = "Remover";
+
+      const formEdicao = document.createElement("form");
+      formEdicao.className = "d-none mt-3 pt-3 border-top";
+
+      const inputTituloEdit = document.createElement("input");
+      inputTituloEdit.type = "text";
+      inputTituloEdit.className = "form-control form-control-sm login-control mb-2";
+      inputTituloEdit.value = titulo;
+      inputTituloEdit.required = true;
+
+      const inputDataEdit = document.createElement("input");
+      inputDataEdit.type = "date";
+      inputDataEdit.className = "form-control form-control-sm login-control mb-2";
+      inputDataEdit.value = formatarData(dataValor);
+      inputDataEdit.required = true;
+
+      const linhaMedidasEdit = document.createElement("div");
+      linhaMedidasEdit.className = "row g-2 mb-2";
+
+      const colPesoEdit = document.createElement("div");
+      colPesoEdit.className = "col-6";
+      const inputPesoEdit = document.createElement("input");
+      inputPesoEdit.type = "number";
+      inputPesoEdit.step = "0.01";
+      inputPesoEdit.min = "0.5";
+      inputPesoEdit.max = "35";
+      inputPesoEdit.placeholder = "Peso (kg)";
+      inputPesoEdit.className = "form-control form-control-sm login-control";
+      inputPesoEdit.value = pesoAtual !== null ? String(pesoAtual) : "";
+      colPesoEdit.append(inputPesoEdit);
+
+      const colAlturaEdit = document.createElement("div");
+      colAlturaEdit.className = "col-6";
+      const inputAlturaEdit = document.createElement("input");
+      inputAlturaEdit.type = "number";
+      inputAlturaEdit.step = "0.1";
+      inputAlturaEdit.min = "20";
+      inputAlturaEdit.max = "150";
+      inputAlturaEdit.placeholder = "Altura (cm)";
+      inputAlturaEdit.className = "form-control form-control-sm login-control";
+      inputAlturaEdit.value = alturaAtual !== null ? String(alturaAtual) : "";
+      colAlturaEdit.append(inputAlturaEdit);
+
+      linhaMedidasEdit.append(colPesoEdit, colAlturaEdit);
+
+      const textareaDescEdit = document.createElement("textarea");
+      textareaDescEdit.className = "form-control form-control-sm login-control mb-2";
+      textareaDescEdit.rows = 2;
+      textareaDescEdit.value = descricao;
+
+      const btnsEdit = document.createElement("div");
+      btnsEdit.className = "d-flex gap-2";
+
+      const btnGuardarEdit = document.createElement("button");
+      btnGuardarEdit.type = "submit";
+      btnGuardarEdit.className = "btn btn-sm btn-entrar";
+      btnGuardarEdit.textContent = "Guardar alterações";
+
+      const btnCancelarEdit = document.createElement("button");
+      btnCancelarEdit.type = "button";
+      btnCancelarEdit.className = "btn btn-sm btn-outline-secondary";
+      btnCancelarEdit.textContent = "Cancelar";
+
+      btnsEdit.append(btnGuardarEdit, btnCancelarEdit);
+      formEdicao.append(inputTituloEdit, inputDataEdit, linhaMedidasEdit, textareaDescEdit, btnsEdit);
+
+      botaoEditar.addEventListener("click", () => {
+        inputTituloEdit.value = h3.textContent;
+        inputDataEdit.value = formatarData(spanData.textContent);
+        inputPesoEdit.value = pesoAtual !== null ? String(pesoAtual) : "";
+        inputAlturaEdit.value = alturaAtual !== null ? String(alturaAtual) : "";
+        textareaDescEdit.value = pDescricao.textContent === "Sem descrição adicional." ? "" : pDescricao.textContent;
+        formEdicao.classList.remove("d-none");
+      });
+
+      btnCancelarEdit.addEventListener("click", () => {
+        formEdicao.classList.add("d-none");
+      });
+
+      formEdicao.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const novoTitulo = inputTituloEdit.value.trim();
+        const novaData = inputDataEdit.value;
+        const novoPeso = obterNumeroOpcional(inputPesoEdit.value, 0.5, 35);
+        const novaAltura = obterNumeroOpcional(inputAlturaEdit.value, 20, 150);
+        const novaDescricao = textareaDescEdit.value.trim();
+
+        if (!novoTitulo || !novaData) return;
+        if (Number.isNaN(novoPeso) || Number.isNaN(novaAltura)) {
+          mensagemMarco.className = "mt-2 small text-center text-danger";
+          mensagemMarco.textContent = "Peso (0.5–35 kg) ou altura (20–150 cm) inválidos.";
+          return;
+        }
+
+        try {
+          if (idMarco !== null) {
+            const resp = await fetch(`/api/marcos/${idMarco}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                idBebe: idBebeAtivo,
+                titulo: novoTitulo,
+                dataMarco: novaData,
+                pesoKg: novoPeso,
+                alturaCm: novaAltura,
+                descricao: novaDescricao || null
+              })
+            });
+            if (!resp.ok) {
+              const erroData = await resp.json().catch(() => ({}));
+              throw new Error(erroData.erro || `Erro ${resp.status}`);
+            }
+          }
+
+          pesoAtual = novoPeso;
+          alturaAtual = novaAltura;
+          h3.textContent = novoTitulo;
+          spanData.textContent = formatarData(novaData);
+          const medidasTexto = formatarMedidas(pesoAtual, alturaAtual);
+          pMedidas.textContent = medidasTexto;
+          pMedidas.classList.toggle("d-none", !medidasTexto);
+          pDescricao.textContent = novaDescricao || "Sem descrição adicional.";
+          if (imgMarco) {
+            imgMarco.alt = `Imagem do marco ${novoTitulo}`;
+          }
+          formEdicao.classList.add("d-none");
+
+          mensagemMarco.className = "mt-2 small text-center text-success";
+          mensagemMarco.textContent = "Marco atualizado com sucesso!";
+        } catch (erro) {
+          console.error("Erro ao editar marco:", erro);
+          mensagemMarco.className = "mt-2 small text-center text-danger";
+          mensagemMarco.textContent = erro.message || "Não foi possível editar o marco.";
+        }
+      });
+
+      botaoRemover.addEventListener("click", async () => {
+        if (!confirm("Remover este marco da cronologia?")) return;
+        try {
+          if (idMarco !== null) {
+            const resp = await fetch(`/api/marcos/${idMarco}`, { method: "DELETE" });
+            if (!resp.ok) {
+              const erroData = await resp.json().catch(() => ({}));
+              throw new Error(erroData.erro || `Erro ${resp.status}`);
+            }
+          }
+
+          artigo.remove();
+          atualizarContador();
+          mensagemMarco.className = "mt-2 small text-center text-success";
+          mensagemMarco.textContent = "Marco removido.";
+        } catch (erro) {
+          console.error("Erro ao remover marco:", erro);
+          mensagemMarco.className = "mt-2 small text-center text-danger";
+          mensagemMarco.textContent = erro.message || "Não foi possível remover o marco.";
+        }
+      });
+
+      acoes.append(botaoExpandir, botaoEditar, botaoRemover);
+      artigo.append(acoes, detalhesMarco, formEdicao);
+      return artigo;
+    }
+
+    async function carregarFotografiasPorBebe(idBebe) {
+      const mapaFotos = new Map();
+      try {
+        const resp = await fetch(`/api/fotografias/bebe/${idBebe}`);
+        if (!resp.ok) return mapaFotos;
+        const dados = await resp.json();
+        const lista = Array.isArray(dados) ? dados : (dados.fotografias || dados.data || []);
+        lista.forEach((foto) => {
+          const idMarco = obterIdInteiroValido(foto.idMarco ?? foto.id_marco ?? null);
+          const url = foto.urlFicheiro || foto.url_ficheiro || foto.imagemUrl || "";
+          if (idMarco !== null && url && !mapaFotos.has(idMarco)) {
+            mapaFotos.set(idMarco, url);
+          }
+        });
+      } catch {
+        // Ignora erro ao carregar fotografias
+      }
+      return mapaFotos;
+    }
+
+    async function carregarMarcos() {
+      listaMarcos.innerHTML = "";
+      const idValido = obterIdInteiroValido(idBebeAtivo);
+      if (idValido === null) {
+        atualizarContador();
+        return;
+      }
+
+      try {
+        const [resposta, mapaFotos] = await Promise.all([
+          fetch(`/api/marcos/bebe/${idValido}`),
+          carregarFotografiasPorBebe(idValido)
+        ]);
+        if (!resposta.ok) {
+          throw new Error(`Erro ${resposta.status}`);
+        }
+        const dados = await resposta.json();
+        const marcos = Array.isArray(dados) ? dados : (dados.marcos || dados.data || []);
+
+        if (marcos.length === 0) {
+          const vazio = document.createElement("p");
+          vazio.className = "small text-muted mb-0";
+          vazio.textContent = "Ainda não existem marcos registados para este bebé.";
+          listaMarcos.append(vazio);
+          atualizarContador();
+          return;
+        }
+
+        marcos.forEach((marco) => {
+          const idMarco = obterIdMarco(marco);
+          const urlFoto = idMarco !== null ? (mapaFotos.get(idMarco) || "") : "";
+          listaMarcos.append(criarCartaoMarco(marco, urlFoto));
+        });
+        atualizarContador();
+      } catch (erro) {
+        console.error("Erro ao carregar marcos:", erro);
+        const erroEl = document.createElement("p");
+        erroEl.className = "small text-danger mb-0";
+        erroEl.textContent = "Não foi possível carregar os marcos.";
+        listaMarcos.append(erroEl);
+        atualizarContador();
+      }
+    }
+
+    formMarco.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const titulo = document.getElementById("titulo_marco").value.trim();
+      const dataMarco = document.getElementById("data_marco").value;
+      const pesoKg = obterNumeroOpcional(document.getElementById("peso_marco").value, 0.5, 35);
+      const alturaCm = obterNumeroOpcional(document.getElementById("altura_marco").value, 20, 150);
+      const descricao = document.getElementById("descricao_marco").value.trim();
+      const ficheiro = inputImagem.files && inputImagem.files[0];
+
+      if (!titulo || !dataMarco) return;
+      if (Number.isNaN(pesoKg) || Number.isNaN(alturaCm)) {
+        mensagemMarco.className = "mt-2 small text-center text-danger";
+        mensagemMarco.textContent = "Peso (0.5–35 kg) ou altura (20–150 cm) inválidos.";
+        return;
+      }
+
+      mensagemMarco.className = "mt-2 small text-center text-secondary";
+      mensagemMarco.textContent = "A guardar marco...";
+
+      let urlParaBD = "";
+      if (ficheiro) {
+        try {
+          const dataUrl = await lerFicheiroComoDataUrl(ficheiro);
+          if (dataUrl.length <= 250000) {
+            urlParaBD = dataUrl;
+          }
+        } catch {
+          urlParaBD = "";
+        }
+      }
+
+      try {
+        const resp = await fetch("/api/marcos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+          idBebe: idBebeAtivo,
+          titulo,
+          dataMarco,
+          pesoKg,
+          alturaCm,
+          descricao: descricao || null
+        })
+        });
+        if (!resp.ok) {
+          const erroData = await resp.json().catch(() => ({}));
+          throw new Error(erroData.erro || `Erro ${resp.status}`);
+        }
+
+        const criado = await resp.json().catch(() => ({}));
+        const idMarcoCriado = obterIdMarco(criado.marco || criado.data || criado);
+
+        if (idMarcoCriado !== null && urlParaBD) {
+          await fetch("/api/fotografias", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              idBebe: idBebeAtivo,
+              idMarco: idMarcoCriado,
+              urlFicheiro: urlParaBD,
+              legenda: titulo
+            })
+          }).catch(() => {});
+        }
+
+        formMarco.reset();
+        if (imagemAtualUrl) {
+          URL.revokeObjectURL(imagemAtualUrl);
+          imagemAtualUrl = "";
+        }
+        previewImagem.src = "";
+        previewImagem.classList.add("d-none");
+
+        await carregarMarcos();
+        mensagemMarco.className = "mt-2 small text-center text-success";
+        mensagemMarco.textContent = "Marco guardado! (Nota: peso e altura não são gravados pelo backend atual.)";
+      } catch (erro) {
+        console.error("Erro ao guardar marco:", erro);
+        mensagemMarco.className = "mt-2 small text-center text-danger";
+        mensagemMarco.textContent = erro.message || "Não foi possível guardar o marco.";
+      }
+    });
+
+    (async () => {
+      await carregarBebes();
+      await carregarMarcos();
+    })();
+  </script>
+</body>
+</html>

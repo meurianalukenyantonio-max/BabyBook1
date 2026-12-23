@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titulo %></title>
+  <link href="/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body class="diario-page">
+  <nav class="navbar diario-navbar border-bottom py-3">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0" href="/diario">
+        <span>BabyBook</span>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <a href="/diario" class="btn btn-sm btn-outline-primary rounded-3">Diário</a>
+        <a href="/" class="btn btn-sm btn-outline-secondary rounded-3">Sair</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 py-md-5">
+    <div class="row g-4">
+      <div class="col-12 col-lg-5">
+        <section class="diario-card p-4">
+          <h1 class="h5 fw-bold mb-1">A minha conta</h1>
+          <p class="small text-muted mb-3">Dados do utilizador registado.</p>
+
+          <dl class="row small mb-0">
+            <dt class="col-5 text-muted">Nome</dt>
+            <dd class="col-7 fw-medium" id="perfil-nome">—</dd>
+
+            <dt class="col-5 text-muted">Género</dt>
+            <dd class="col-7" id="perfil-genero">—</dd>
+
+            <dt class="col-5 text-muted">Email</dt>
+            <dd class="col-7" id="perfil-email">—</dd>
+
+            <dt class="col-5 text-muted">Conta criada em</dt>
+            <dd class="col-7" id="perfil-criado-em">—</dd>
+
+            <dt class="col-5 text-muted">Total de bebés</dt>
+            <dd class="col-7" id="perfil-total-bebes">0</dd>
+          </dl>
+        </section>
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <section class="diario-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Bebés associados</h2>
+            <a href="/diario" class="btn btn-sm btn-entrar rounded-3">Gerir no diário</a>
+          </div>
+          <div id="lista-bebes-perfil" class="d-flex flex-column gap-3"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_BEBES_KEY = "babybook_bebes_sessao";
+    const STORAGE_BEBE_ATIVO_KEY = "babybook_bebe_ativo";
+
+    const nomeEl = document.getElementById("perfil-nome");
+    const generoEl = document.getElementById("perfil-genero");
+    const emailEl = document.getElementById("perfil-email");
+    const criadoEmEl = document.getElementById("perfil-criado-em");
+    const totalBebesEl = document.getElementById("perfil-total-bebes");
+    const listaBebesEl = document.getElementById("lista-bebes-perfil");
+
+    function formatarData(valor) {
+      if (!valor) return "Não disponível";
+      return String(valor).slice(0, 10);
+    }
+
+    function lerBebesSessao() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_BEBES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderizarBebes(bebes) {
+      listaBebesEl.innerHTML = "";
+      totalBebesEl.textContent = String(bebes.length);
+
+      if (!bebes.length) {
+        const p = document.createElement("p");
+        p.className = "small text-muted mb-0";
+        p.textContent = "Ainda não existem bebés associados a esta conta.";
+        listaBebesEl.append(p);
+        return;
+      }
+
+      bebes.forEach((bebe) => {
+        const id = bebe.id_bebe ?? bebe.idBebe ?? bebe.id ?? 1;
+        const nome = bebe.nome || "Bebé";
+        const genero = bebe.genero || "—";
+        const nasc = formatarData(bebe.data_nascimento || bebe.dataNascimento);
+        const foto = bebe.foto_url || bebe.fotoUrl || "";
+
+        const cartao = document.createElement("article");
+        cartao.className = "p-3 rounded-4 border d-flex justify-content-between align-items-center gap-3";
+
+        const esq = document.createElement("div");
+        esq.className = "d-flex align-items-center gap-3";
+
+        if (foto) {
+          const img = document.createElement("img");
+          img.src = foto;
+          img.alt = `Foto de ${nome}`;
+          img.className = "rounded-circle border";
+          img.style.width = "48px";
+          img.style.height = "48px";
+          img.style.objectFit = "cover";
+          esq.append(img);
+        }
+
+        const info = document.createElement("div");
+        const h3 = document.createElement("h3");
+        h3.className = "h6 fw-bold mb-0";
+        h3.textContent = nome;
+
+        const meta = document.createElement("p");
+        meta.className = "small text-muted mb-0";
+        meta.textContent = `${genero} • Nasc.: ${nasc}`;
+
+        info.append(h3, meta);
+        esq.append(info);
+
+        const btnAbrir = document.createElement("a");
+        btnAbrir.href = "/diario";
+        btnAbrir.className = "btn btn-sm btn-outline-secondary rounded-3";
+        btnAbrir.textContent = "Abrir";
+        btnAbrir.addEventListener("click", () => {
+          sessionStorage.setItem(STORAGE_BEBE_ATIVO_KEY, String(id));
+        });
+
+        cartao.append(esq, btnAbrir);
+        listaBebesEl.append(cartao);
+      });
+    }
+
+    async function carregarPerfil() {
+      let utilizador = null;
+      let bebesApi = [];
+
+      try {
+        const resp = await fetch("/api/utilizadores/me");
+        if (resp.ok) {
+          const dados = await resp.json();
+          utilizador = dados.utilizador || dados.data || dados;
+        }
+      } catch {
+        // Fallback se a rota ainda não existir
+      }
+
+      nomeEl.textContent = utilizador?.nome || "Utilizador";
+      generoEl.textContent = utilizador?.genero || "Não indicado";
+      emailEl.textContent = utilizador?.email || "—";
+      criadoEmEl.textContent = formatarData(
+        utilizador?.criado_em || utilizador?.data_criacao || utilizador?.created_at
+      );
+
+      try {
+        const respBebes = await fetch("/api/bebes");
+        if (respBebes.ok) {
+          const dadosBebes = await respBebes.json();
+          bebesApi = Array.isArray(dadosBebes)
+            ? dadosBebes
+            : (dadosBebes.bebes || dadosBebes.data || []);
+        }
+      } catch {
+        // Usa sessão local
+      }
+
+      const locais = lerBebesSessao();
+      const mapa = new Map();
+      bebesApi.forEach((b) => mapa.set(Number(b.id_bebe ?? b.idBebe ?? b.id ?? 0), b));
+      locais.forEach((b) => {
+        const id = Number(b.id_bebe ?? b.idBebe ?? b.id ?? 0);
+        const existente = mapa.get(id) || {};
+        mapa.set(id, { ...existente, ...b, foto_url: b.foto_url || existente.foto_url || "" });
+      });
+
+      renderizarBebes(Array.from(mapa.values()));
+    }
+
+    carregarPerfil();
+  </script>
+</body>
+</html>
